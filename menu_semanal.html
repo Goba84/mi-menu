@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a2e1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mi Menú">
+<title>Mi Menú Semanal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f1f0f;
+    --bg2: #162416;
+    --bg3: #1e301e;
+    --card: #1a2e1a;
+    --card2: #203520;
+    --accent: #7ec87e;
+    --accent2: #a8e0a8;
+    --gold: #d4a853;
+    --gold2: #e8c07a;
+    --text: #e8f0e8;
+    --text2: #9db89d;
+    --text3: #6a8a6a;
+    --border: rgba(126,200,126,0.12);
+    --border2: rgba(126,200,126,0.22);
+    --radius: 16px;
+    --radius-sm: 10px;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    overflow: hidden;
+  }
+
+  .app {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    max-width: 430px;
+    margin: 0 auto;
+    position: relative;
+  }
+
+  /* HEADER */
+  .header {
+    padding: 52px 20px 16px;
+    background: linear-gradient(180deg, var(--bg) 0%, transparent 100%);
+    position: relative;
+    z-index: 10;
+  }
+  .header-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 18px;
+  }
+  .app-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 28px;
+    color: var(--text);
+    line-height: 1;
+  }
+  .app-subtitle {
+    font-size: 12px;
+    color: var(--text3);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-top: 3px;
+  }
+  .header-badge {
+    background: var(--accent);
+    color: #0f1f0f;
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.03em;
+  }
+
+  /* TAB NAV */
+  .tab-nav {
+    display: flex;
+    gap: 6px;
+    padding: 0 20px 14px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 9px 0;
+    background: var(--card);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .tab-btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #0f1f0f;
+    border-color: transparent;
+    font-weight: 500;
+  }
+
+  /* SCROLL AREA */
+  .scroll-area {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0 20px 100px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .scroll-area::-webkit-scrollbar { display: none; }
+
+  /* SECTION */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* DAY PILLS */
+  .day-pills {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 16px;
+    scrollbar-width: none;
+  }
+  .day-pills::-webkit-scrollbar { display: none; }
+  .day-pill {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    background: var(--card);
+    border: 0.5px solid var(--border);
+    border-radius: 20px;
+    color: var(--text3);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.18s;
+    white-space: nowrap;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .day-pill.active {
+    background: var(--gold);
+    color: #1a1000;
+    border-color: transparent;
+    font-weight: 500;
+  }
+
+  /* MEAL CARDS */
+  .meal-block { margin-bottom: 12px; }
+  .meal-time {
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text3);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .meal-time svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+  .meal-card {
+    background: var(--card);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+    transition: border-color 0.2s;
+  }
+  .meal-card:active { border-color: var(--border2); }
+  .meal-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    color: var(--text);
+    margin-bottom: 6px;
+    line-height: 1.3;
+  }
+  .meal-desc {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.6;
+    margin-bottom: 10px;
+  }
+  .meal-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+  .tag {
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-weight: 400;
+  }
+  .tag-p { background: rgba(126,200,126,0.14); color: var(--accent2); }
+  .tag-c { background: rgba(212,168,83,0.14); color: var(--gold2); }
+  .tag-v { background: rgba(100,180,140,0.14); color: #7ecaa0; }
+  .tag-e { background: rgba(200,140,100,0.14); color: #e0aa7a; }
+
+  /* DIVIDER */
+  .day-divider {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 18px 0 14px;
+    font-size: 11px;
+    color: var(--text3);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .day-divider::before, .day-divider::after {
+    content: '';
+    flex: 1;
+    height: 0.5px;
+    background: var(--border);
+  }
+
+  /* COMPRA */
+  .compra-section { }
+  .compra-cat {
+    margin-bottom: 18px;
+  }
+  .compra-cat-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.09em;
+    color: var(--accent);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .compra-cat-title svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+  .compra-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    background: var(--card);
+    border: 0.5px solid var(--border);
+    border-radius: var(--radius-sm);
+    margin-bottom: 6px;
+    cursor: pointer;
+    transition: all 0.18s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .compra-item.done {
+    opacity: 0.4;
+  }
+  .compra-item.done .compra-name { text-decoration: line-through; }
+  .check-box {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border2);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.18s;
+  }
+  .compra-item.done .check-box {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .check-box svg { width: 12px; height: 12px; stroke: #0f1f0f; fill: none; stroke-width: 2.5; display: none; }
+  .compra-item.done .check-box svg { display: block; }
+  .compra-name { font-size: 14px; color: var(--text); flex: 1; }
+  .compra-qty { font-size: 12px; color: var(--text3); }
+
+  .reset-btn {
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text3);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .reset-btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+  .reset-btn:active { background: var(--card); }
+
+  /* BOTTOM DECORATION */
+  .bg-glow {
+    position: fixed;
+    bottom: -80px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 300px;
+    height: 300px;
+    background: radial-gradient(circle, rgba(126,200,126,0.06) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* INSTALL HINT */
+  .install-hint {
+    position: fixed;
+    bottom: 16px;
+    left: 20px;
+    right: 20px;
+    background: var(--card2);
+    border: 0.5px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    z-index: 100;
+    max-width: 390px;
+    margin: 0 auto;
+  }
+  .install-hint svg { width: 18px; height: 18px; stroke: var(--accent); fill: none; stroke-width: 1.8; flex-shrink: 0; }
+  .install-close {
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--text3);
+    font-size: 18px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 2px 4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="bg-glow"></div>
+
+  <div class="header">
+    <div class="header-top">
+      <div>
+        <div class="app-title">Mi Menú</div>
+        <div class="app-subtitle">Plan semanal personalizado</div>
+      </div>
+      <div class="header-badge">80% limpio</div>
+    </div>
+    <div class="tab-nav">
+      <button class="tab-btn active" onclick="showTab('menu')">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        Menú
+      </button>
+      <button class="tab-btn" onclick="showTab('compra')">
+        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+        Compra
+      </button>
+    </div>
+  </div>
+
+  <div class="scroll-area">
+
+    <!-- MENÚ -->
+    <div class="section active" id="section-menu">
+      <div class="day-pills" id="dayPills"></div>
+      <div id="dayContent"></div>
+    </div>
+
+    <!-- COMPRA -->
+    <div class="section" id="section-compra">
+      <div class="compra-section" id="compraList"></div>
+      <button class="reset-btn" onclick="resetCompra()">
+        <svg viewBox="0 0 24 24"><path d="M1 4v6h6"/><path d="M23 20v-6h-6"/><path d="M20.49 9A9 9 0 005.64 5.64L1 10M23 14l-4.64 4.36A9 9 0 013.51 15"/></svg>
+        Reiniciar lista
+      </button>
+    </div>
+
+  </div>
+</div>
+
+<!-- INSTALL HINT -->
+<div class="install-hint" id="installHint">
+  <svg viewBox="0 0 24 24"><path d="M12 2v13M7 9l5 5 5-5"/><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/></svg>
+  <span>Instala la app: menú ··· → <strong>Añadir a pantalla de inicio</strong></span>
+  <button class="install-close" onclick="document.getElementById('installHint').style.display='none'">×</button>
+</div>
+
+<script>
+const menu = [
+  { day: "Lunes", comida: { name: "Salmón a la plancha con boniato asado", desc: "150g salmón · 150g boniato · espinacas salteadas con ajo · AOVE", tags: [["Pescado","p"],["Boniato","c"],["Verdura","v"]] }, cena: { name: "Tortilla de huevos con champiñones y cottage", desc: "3 huevos · 100g champiñones · 80g queso cottage · perejil", tags: [["Huevos","e"],["Verdura","v"],["Cottage","p"]] } },
+  { day: "Martes", comida: { name: "Pechuga de pollo con patata y brócoli", desc: "180g pechuga al horno · 150g patata · 150g brócoli al vapor · limón y hierbas", tags: [["Carne","p"],["Patata","c"],["Verdura","v"]] }, cena: { name: "Bol de yogur griego con frutos del bosque", desc: "200g yogur griego · arándanos · fresas · nueces · canela", tags: [["Yogur","p"],["Fruta","v"]] } },
+  { day: "Miércoles", comida: { name: "Merluza al vapor con patatas y judías", desc: "160g merluza · 130g patata · judías verdes · AOVE y limón", tags: [["Pescado","p"],["Patata","c"],["Verdura","v"]] }, cena: { name: "Huevos revueltos con aguacate y tomate", desc: "3 huevos · ½ aguacate · tomate natural · AOVE · sal", tags: [["Huevos","e"],["Aguacate","v"]] } },
+  { day: "Jueves", comida: { name: "Ternera a la plancha con boniato y rúcula", desc: "160g ternera · 150g boniato · rúcula · tomate cherry · AOVE", tags: [["Carne","p"],["Boniato","c"],["Verdura","v"]] }, cena: { name: "Sardinas con ensalada verde y zanahoria", desc: "120g sardinas en AOVE natural · lechuga · pepino · zanahoria · limón", tags: [["Pescado","p"],["Verdura","v"]] } },
+  { day: "Viernes", comida: { name: "Muslo de pollo al horno con verduras", desc: "200g muslo · calabacín · pimiento · cebolla · tomillo · AOVE", tags: [["Carne","p"],["Verdura","v"]] }, cena: { name: "Queso cottage con plátano y moras", desc: "150g queso cottage · 1 plátano · moras · 1 cda semillas de chía", tags: [["Cottage","p"],["Fruta","v"]] } },
+  { day: "Sábado", comida: { name: "Lubina a la plancha con patata y espárragos", desc: "160g lubina · 130g patata · espárragos al horno · AOVE · sal", tags: [["Pescado","p"],["Patata","c"],["Verdura","v"]] }, cena: { name: "Tortilla francesa con ensalada variada", desc: "2 huevos · lechuga · tomate · pepino · zanahoria · AOVE", tags: [["Huevos","e"],["Verdura","v"]] } },
+  { day: "Domingo", comida: { name: "Solomillo de cerdo con boniato y pisto", desc: "180g solomillo · 150g boniato · pisto de calabacín, tomate y pimiento · AOVE", tags: [["Carne","p"],["Boniato","c"],["Verdura","v"]] }, cena: { name: "Yogur griego con fresas, moras y coco", desc: "200g yogur griego · fresas · moras · coco rallado sin azúcar", tags: [["Yogur","p"],["Fruta","v"]] } }
+];
+
+const compra = [
+  { cat: "Proteínas", icon: "fish", items: [
+    { name: "Salmón fresco", qty: "300g" },
+    { name: "Merluza", qty: "320g" },
+    { name: "Lubina", qty: "320g" },
+    { name: "Sardinas en AOVE natural", qty: "2 latas" },
+    { name: "Pechuga de pollo", qty: "360g" },
+    { name: "Muslos de pollo", qty: "400g" },
+    { name: "Ternera (filete)", qty: "320g" },
+    { name: "Solomillo de cerdo", qty: "360g" },
+    { name: "Huevos camperos", qty: "1 docena" },
+    { name: "Yogur griego natural", qty: "800g" },
+    { name: "Queso cottage", qty: "450g" },
+  ]},
+  { cat: "Carbohidratos", icon: "leaf", items: [
+    { name: "Boniatos", qty: "600g" },
+    { name: "Patatas", qty: "600g" },
+  ]},
+  { cat: "Verduras y hortalizas", icon: "salad", items: [
+    { name: "Espinacas frescas", qty: "150g" },
+    { name: "Champiñones", qty: "200g" },
+    { name: "Brócoli", qty: "300g" },
+    { name: "Judías verdes", qty: "200g" },
+    { name: "Rúcula", qty: "100g" },
+    { name: "Calabacín", qty: "2 uds" },
+    { name: "Pimiento rojo/verde", qty: "2 uds" },
+    { name: "Cebolla", qty: "2 uds" },
+    { name: "Espárragos", qty: "1 manojo" },
+    { name: "Lechuga", qty: "1 ud" },
+    { name: "Tomates", qty: "500g" },
+    { name: "Tomate cherry", qty: "150g" },
+    { name: "Pepino", qty: "1 ud" },
+    { name: "Zanahoria", qty: "3 uds" },
+    { name: "Aguacate", qty: "1 ud" },
+    { name: "Ajo", qty: "1 cabeza" },
+  ]},
+  { cat: "Frutas", icon: "apple", items: [
+    { name: "Arándanos", qty: "150g" },
+    { name: "Fresas", qty: "300g" },
+    { name: "Moras", qty: "150g" },
+    { name: "Plátanos", qty: "2 uds" },
+  ]},
+  { cat: "Despensa", icon: "box", items: [
+    { name: "AOVE (aceite oliva virgen extra)", qty: "1 botella" },
+    { name: "Nueces naturales", qty: "100g" },
+    { name: "Semillas de chía", qty: "1 bote pequeño" },
+    { name: "Coco rallado sin azúcar", qty: "1 bote" },
+    { name: "Canela en polvo", qty: "1 bote" },
+    { name: "Sal marina", qty: "1 bote" },
+    { name: "Limones", qty: "3 uds" },
+    { name: "Hierbas (tomillo, perejil)", qty: "al gusto" },
+  ]},
+];
+
+let currentDay = 0;
+let checkedItems = JSON.parse(localStorage.getItem('compra_done') || '{}');
+
+function svgIcon(type) {
+  const icons = {
+    sun: '<svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;display:inline;vertical-align:-2px"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="7.05" y2="7.05"/><line x1="16.95" y1="16.95" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="7.05" y2="16.95"/><line x1="16.95" y1="7.05" x2="19.78" y2="4.22"/></svg>',
+    moon: '<svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8;display:inline;vertical-align:-2px"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>',
+    check: '<svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>'
+  };
+  return icons[type] || '';
+}
+
+function renderDayPills() {
+  const c = document.getElementById('dayPills');
+  c.innerHTML = menu.map((d, i) =>
+    `<div class="day-pill${i===currentDay?' active':''}" onclick="selectDay(${i})">${d.day}</div>`
+  ).join('');
+}
+
+function tagClass(t) {
+  const m = { p:'tag-p', c:'tag-c', v:'tag-v', e:'tag-e' };
+  return m[t] || 'tag-p';
+}
+
+function renderDay() {
+  const d = menu[currentDay];
+  document.getElementById('dayContent').innerHTML = `
+    <div class="meal-block">
+      <div class="meal-time">${svgIcon('sun')} Comida</div>
+      <div class="meal-card">
+        <div class="meal-name">${d.comida.name}</div>
+        <div class="meal-desc">${d.comida.desc}</div>
+        <div class="meal-tags">${d.comida.tags.map(t=>`<span class="tag ${tagClass(t[1])}">${t[0]}</span>`).join('')}</div>
+      </div>
+    </div>
+    <div class="day-divider">${d.day}</div>
+    <div class="meal-block">
+      <div class="meal-time">${svgIcon('moon')} Cena</div>
+      <div class="meal-card">
+        <div class="meal-name">${d.cena.name}</div>
+        <div class="meal-desc">${d.cena.desc}</div>
+        <div class="meal-tags">${d.cena.tags.map(t=>`<span class="tag ${tagClass(t[1])}">${t[0]}</span>`).join('')}</div>
+      </div>
+    </div>
+  `;
+}
+
+function selectDay(i) {
+  currentDay = i;
+  renderDayPills();
+  renderDay();
+  document.querySelector('.scroll-area').scrollTop = 0;
+}
+
+function renderCompra() {
+  const c = document.getElementById('compraList');
+  c.innerHTML = compra.map(cat => `
+    <div class="compra-cat">
+      <div class="compra-cat-title">
+        <svg viewBox="0 0 24 24" style="width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.22 4.22l2.12 2.12M17.66 17.66l2.12 2.12M2 12h3M19 12h3M4.22 19.78l2.12-2.12M17.66 6.34l2.12-2.12"/></svg>
+        ${cat.cat}
+      </div>
+      ${cat.items.map((item, ii) => {
+        const key = cat.cat + '_' + ii;
+        const done = checkedItems[key];
+        return `<div class="compra-item${done?' done':''}" onclick="toggleItem('${key}', this)">
+          <div class="check-box"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>
+          <span class="compra-name">${item.name}</span>
+          <span class="compra-qty">${item.qty}</span>
+        </div>`;
+      }).join('')}
+    </div>
+  `).join('');
+}
+
+function toggleItem(key, el) {
+  el.classList.toggle('done');
+  if (el.classList.contains('done')) {
+    checkedItems[key] = true;
+  } else {
+    delete checkedItems[key];
+  }
+  try { localStorage.setItem('compra_done', JSON.stringify(checkedItems)); } catch(e){}
+}
+
+function resetCompra() {
+  checkedItems = {};
+  try { localStorage.setItem('compra_done', '{}'); } catch(e){}
+  renderCompra();
+}
+
+function showTab(tab) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('section-' + tab).classList.add('active');
+  event.currentTarget.classList.add('active');
+  document.querySelector('.scroll-area').scrollTop = 0;
+}
+
+// Init
+renderDayPills();
+renderDay();
+renderCompra();
+
+// Hide install hint after 6s
+setTimeout(() => {
+  const h = document.getElementById('installHint');
+  if (h) h.style.opacity = '0', h.style.transition = 'opacity 0.5s', setTimeout(() => h.style.display = 'none', 500);
+}, 7000);
+</script>
+
+</body>
+</html>
